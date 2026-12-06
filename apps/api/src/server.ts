@@ -1,3 +1,6 @@
+
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './swagger';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -34,6 +37,7 @@ app.use('/api/properties', propertyRoutes); // Naya route
 app.use('/api/applications', applicationRoutes);
 app.use('/api/rent', rentRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.listen(PORT, () => {
   console.log(`🚀 API Server running on http://localhost:${PORT}`);

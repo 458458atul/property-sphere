@@ -8,15 +8,17 @@ Property Listings, Rental Lifecycle \& Facility Management Platform.
 
 \## Tech Stack
 
-\- Frontend: Next.js + TypeScript + Tailwind
+\- \*\*Frontend:\*\* Next.js (App Router) + TypeScript + Tailwind CSS
 
-\- Backend: Node.js + Express
+\- \*\*Backend API:\*\* Node.js + Express + Prisma ORM
 
-\- Analytics: Python + FastAPI
+\- \*\*Analytics Service:\*\* Python + FastAPI
 
-\- DB: PostgreSQL
+\- \*\*Database:\*\* PostgreSQL
 
-\- Cache/Jobs: Redis + BullMQ
+\- \*\*Cache/Jobs:\*\* Redis
+
+\- \*\*DevOps:\*\* Docker, Docker Compose, GitHub Actions
 
 
 
@@ -32,7 +34,13 @@ Property Listings, Rental Lifecycle \& Facility Management Platform.
 
 
 
-\## Setup
+\## Setup \& Run (Using Docker - Recommended)
 
-(Will be updated as project progresses)
+1\. Clone the repository:
+
+&#x20;  ```bash
+
+&#x20;  git clone https://github.com/458458atul/property-sphere.git
+
+&#x20;  cd propertysphere
 
