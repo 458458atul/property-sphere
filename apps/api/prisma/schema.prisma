@@ -53,6 +53,7 @@ model User {
   properties   Property[]
   applications Application[]
   leases       Lease[]
+  maintenanceRequests MaintenanceRequest[]
 }
 
 model Property {
@@ -86,6 +87,7 @@ model Unit {
   property     Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   applications Application[]
   leases       Lease[]
+  maintenanceRequests MaintenanceRequest[]
 }
 
 model Application {
@@ -143,4 +145,19 @@ model Payment {
   updatedAt      DateTime @updatedAt
 
   rentSchedule RentSchedule @relation(fields: [rentScheduleId], references: [id], onDelete: Cascade)
+}
+
+model MaintenanceRequest {
+  id          String   @id @default(uuid())
+  unitId      String
+  tenantId    String
+  title       String
+  description String
+  priority    String   @default("MEDIUM") // LOW, MEDIUM, HIGH
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, RESOLVED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  unit   Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant User @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
