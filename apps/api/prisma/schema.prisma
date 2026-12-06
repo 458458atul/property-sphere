@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  BROKER
+  TENANT
+  FACILITY_MANAGER
+  ADMIN
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  COMMERCIAL
+  LAND
+}
+
+enum UnitStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  phone     String?
+  role      Role     @default(TENANT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  properties Property[] // Owner ke liye
+}
+
+model Property {
+  id          String       @id @default(uuid())
+  ownerId     String
+  name        String
+  description String?
+  address     String
+  city        String
+  state       String
+  zipCode     String
+  propertyType PropertyType @default(APARTMENT)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relationships
+  owner User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  units Unit[]
+}
+
+model Unit {
+  id          String     @id @default(uuid())
+  propertyId  String
+  unitNumber  String
+  bedrooms    Int
+  bathrooms   Float
+  rentAmount  Float
+  status      UnitStatus @default(AVAILABLE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relationships
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
