@@ -1,0 +1,1 @@
+process.env.DATABASE_URL = 'postgresql://postgres:changeme@localhost:58603/propertysphere?schema=public';

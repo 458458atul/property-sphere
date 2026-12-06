@@ -6,7 +6,6 @@ import { AuthRequest } from '../middlewares/authMiddleware';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-// 1. Naya Property Create Karein
 export const createProperty = async (req: AuthRequest, res: Response) => {
   try {
     const { name, address, city, state, zipCode, propertyType, description } = req.body;
@@ -17,16 +16,7 @@ export const createProperty = async (req: AuthRequest, res: Response) => {
     }
 
     const property = await prisma.property.create({
-      data: {
-        ownerId,
-        name,
-        address,
-        city,
-        state,
-        zipCode,
-        propertyType,
-        description,
-      },
+      data: { ownerId, name, address, city, state, zipCode, propertyType, description },
     });
 
     res.status(201).json({ status: 'success', data: property });
@@ -36,7 +26,6 @@ export const createProperty = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 2. Saari Properties Dekhein
 export const getProperties = async (req: AuthRequest, res: Response) => {
   try {
     const properties = await prisma.property.findMany({
@@ -48,20 +37,13 @@ export const getProperties = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 3. Property mein naya Unit add karein
 export const addUnit = async (req: AuthRequest, res: Response) => {
   try {
-    const { propertyId } = req.params;
+    const propertyId = req.params.propertyId as string;
     const { unitNumber, bedrooms, bathrooms, rentAmount } = req.body;
 
     const unit = await prisma.unit.create({
-      data: {
-        propertyId,
-        unitNumber,
-        bedrooms,
-        bathrooms,
-        rentAmount,
-      },
+      data: { propertyId, unitNumber, bedrooms, bathrooms, rentAmount },
     });
 
     res.status(201).json({ status: 'success', data: unit });

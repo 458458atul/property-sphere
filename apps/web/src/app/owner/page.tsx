@@ -78,7 +78,7 @@ export default function OwnerDashboard() {
 
   const fetchAnalytics = async () => {
     try {
-      const res = await fetch(`http://127.0.0.1:8001/analytics/occupancy`);
+      const res = await fetch(`http://127.0.0.1:8002/analytics/occupancy`);
       const data = await res.json();
       if (data.status === 'success') {
         setAnalytics(data.data);

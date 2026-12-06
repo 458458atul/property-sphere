@@ -6,21 +6,18 @@ import { AuthRequest } from '../middlewares/authMiddleware';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-// 1. Tenant naya Application de sakta hai
 export const applyForUnit = async (req: AuthRequest, res: Response) => {
   try {
-    const { unitId } = req.params;
+    const unitId = req.params.unitId as string;
     const tenantId = req.user?.userId;
 
     if (!tenantId) return res.status(401).json({ message: 'Unauthorized' });
 
-    // Check karein ki unit available hai ya nahi
     const unit = await prisma.unit.findUnique({ where: { id: unitId } });
     if (!unit || unit.status !== 'AVAILABLE') {
       return res.status(400).json({ status: 'error', message: 'Unit is not available' });
     }
 
-    // Check karein ki pehle se koi application toh nahi hai
     const existingApp = await prisma.application.findFirst({
       where: { unitId, tenantId, status: 'PENDING' }
     });
@@ -29,11 +26,7 @@ export const applyForUnit = async (req: AuthRequest, res: Response) => {
     }
 
     const application = await prisma.application.create({
-      data: {
-        unitId,
-        tenantId,
-        status: 'PENDING',
-      },
+      data: { unitId, tenantId, status: 'PENDING' },
     });
 
     res.status(201).json({ status: 'success', data: application });
@@ -42,10 +35,9 @@ export const applyForUnit = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 2. Owner application approve karke Lease bana sakta hai
 export const approveApplication = async (req: AuthRequest, res: Response) => {
   try {
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId as string;
     const { startDate, endDate } = req.body;
 
     const application = await prisma.application.findUnique({
@@ -55,7 +47,6 @@ export const approveApplication = async (req: AuthRequest, res: Response) => {
 
     if (!application) return res.status(404).json({ status: 'error', message: 'Application not found' });
     
-    // Unit ko occupied mark karein aur Application ko approved karein
     const lease = await prisma.$transaction(async (tx) => {
       await tx.application.update({
         where: { id: applicationId },
@@ -82,6 +73,22 @@ export const approveApplication = async (req: AuthRequest, res: Response) => {
     res.status(200).json({ status: 'success', message: 'Application approved and Lease created', data: lease });
   } catch (error) {
     console.error(error);
+    res.status(500).json({ status: 'error', message: 'Internal server error' });
+  }
+};
+
+export const getAllApplications = async (req: AuthRequest, res: Response) => {
+  try {
+    const applications = await prisma.application.findMany({
+      where: { status: 'PENDING' },
+      include: {
+        tenant: { select: { firstName: true, lastName: true, email: true } },
+        unit: { include: { property: true } }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.status(200).json({ status: 'success', data: applications });
+  } catch (error) {
     res.status(500).json({ status: 'error', message: 'Internal server error' });
   }
 };

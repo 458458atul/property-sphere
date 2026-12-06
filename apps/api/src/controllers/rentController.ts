@@ -6,11 +6,10 @@ import { AuthRequest } from '../middlewares/authMiddleware';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-// 1. Rent Schedule Generate Karein (Owner ye karega)
 export const generateRentSchedules = async (req: AuthRequest, res: Response) => {
   try {
-    const { leaseId } = req.params;
-    const { numberOfMonths } = req.body; // Kitne mahino ki rent generate karni hai
+    const leaseId = req.params.leaseId as string;
+    const { numberOfMonths } = req.body;
 
     const lease = await prisma.lease.findUnique({ where: { id: leaseId } });
     if (!lease) return res.status(404).json({ status: 'error', message: 'Lease not found' });
@@ -23,12 +22,7 @@ export const generateRentSchedules = async (req: AuthRequest, res: Response) => 
       dueDate.setMonth(dueDate.getMonth() + i);
 
       const schedule = await prisma.rentSchedule.create({
-        data: {
-          leaseId: lease.id,
-          dueDate: dueDate,
-          amount: lease.rentAmount,
-          status: 'PENDING'
-        }
+        data: { leaseId: lease.id, dueDate: dueDate, amount: lease.rentAmount, status: 'PENDING' }
       });
       schedules.push(schedule);
     }
@@ -40,17 +34,15 @@ export const generateRentSchedules = async (req: AuthRequest, res: Response) => 
   }
 };
 
-// 2. Tenant Rent Pay Karega
 export const payRent = async (req: AuthRequest, res: Response) => {
   try {
-    const { rentScheduleId } = req.params;
+    const rentScheduleId = req.params.rentScheduleId as string;
     const { amount, method } = req.body;
 
     const schedule = await prisma.rentSchedule.findUnique({ where: { id: rentScheduleId } });
     if (!schedule) return res.status(404).json({ status: 'error', message: 'Rent schedule not found' });
     if (schedule.status === 'PAID') return res.status(400).json({ status: 'error', message: 'Already paid' });
 
-    // Transaction use karke Payment create karein aur Schedule ko PAID mark karein
     const payment = await prisma.$transaction(async (tx) => {
       await tx.rentSchedule.update({
         where: { id: rentScheduleId },
@@ -58,12 +50,7 @@ export const payRent = async (req: AuthRequest, res: Response) => {
       });
 
       return tx.payment.create({
-        data: {
-          rentScheduleId,
-          amount,
-          method,
-          transactionId: `TXN-${Date.now()}`
-        }
+        data: { rentScheduleId, amount, method, transactionId: `TXN-${Date.now()}` }
       });
     });
 
@@ -74,7 +61,6 @@ export const payRent = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 3. Tenant apni Rent History dekhega
 export const getMyRentHistory = async (req: AuthRequest, res: Response) => {
   try {
     const tenantId = req.user?.userId;

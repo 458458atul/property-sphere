@@ -6,7 +6,6 @@ import { AuthRequest } from '../middlewares/authMiddleware';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-// 1. Tenant naya request banayega
 export const createRequest = async (req: AuthRequest, res: Response) => {
   try {
     const { unitId, title, description, priority } = req.body;
@@ -25,7 +24,6 @@ export const createRequest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 2. Owner saari requests dekhega
 export const getAllRequests = async (req: AuthRequest, res: Response) => {
   try {
     const requests = await prisma.maintenanceRequest.findMany({
@@ -41,10 +39,9 @@ export const getAllRequests = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// 3. Owner request resolve karega
 export const resolveRequest = async (req: AuthRequest, res: Response) => {
   try {
-    const { requestId } = req.params;
+    const requestId = req.params.requestId as string;
     const request = await prisma.maintenanceRequest.update({
       where: { id: requestId },
       data: { status: 'RESOLVED' }

@@ -20,6 +20,7 @@ app.add_middleware(
 
 def get_db_connection():
     try:
+        # Directly use DATABASE_URL from environment
         conn = psycopg2.connect(os.getenv("DATABASE_URL"))
         return conn
     except Exception as e:
