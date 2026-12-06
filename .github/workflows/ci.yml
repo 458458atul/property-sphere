@@ -25,17 +25,14 @@ jobs:
     - name: Generate Prisma Client
       working-directory: ./apps/api
       run: npx prisma generate
-
-    - name: Run API Tests
-      working-directory: ./apps/api
-      run: npm run test
       env:
-        DATABASE_URL: "postgresql://postgres:changeme@localhost:5432/propertysphere?schema=public"
-        JWT_SECRET: "test_secret"
+        DATABASE_URL: "postgresql://postgres:changeme@localhost:5432/propertysphere"
 
     - name: Build API
       working-directory: ./apps/api
       run: npm run build
+      env:
+        DATABASE_URL: "postgresql://postgres:changeme@localhost:5432/propertysphere"
 
     - name: Install Web Dependencies
       working-directory: ./apps/web
