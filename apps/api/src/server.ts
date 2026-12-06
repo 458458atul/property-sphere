@@ -5,6 +5,8 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import authRoutes from './routes/authRoutes';
 import propertyRoutes from './routes/propertyRoutes'; // Naya import
+import applicationRoutes from './routes/applicationRoutes';
+import rentRoutes from './routes/rentRoutes';
 
 dotenv.config();
 
@@ -28,6 +30,8 @@ app.get('/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes); // Naya route
+app.use('/api/applications', applicationRoutes);
+app.use('/api/rent', rentRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 API Server running on http://localhost:${PORT}`);

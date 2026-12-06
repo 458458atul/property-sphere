@@ -27,6 +27,18 @@ enum UnitStatus {
   MAINTENANCE
 }
 
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeaseStatus {
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -38,39 +50,97 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relationships
-  properties Property[] // Owner ke liye
+  properties   Property[]
+  applications Application[]
+  leases       Lease[]
 }
 
 model Property {
-  id          String       @id @default(uuid())
-  ownerId     String
-  name        String
-  description String?
-  address     String
-  city        String
-  state       String
-  zipCode     String
+  id           String       @id @default(uuid())
+  ownerId      String
+  name         String
+  description  String?
+  address      String
+  city         String
+  state        String
+  zipCode      String
   propertyType PropertyType @default(APARTMENT)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
-  // Relationships
   owner User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   units Unit[]
 }
 
 model Unit {
-  id          String     @id @default(uuid())
-  propertyId  String
-  unitNumber  String
-  bedrooms    Int
-  bathrooms   Float
-  rentAmount  Float
-  status      UnitStatus @default(AVAILABLE)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id         String     @id @default(uuid())
+  propertyId String
+  unitNumber String
+  bedrooms   Int
+  bathrooms  Float
+  rentAmount Float
+  status     UnitStatus @default(AVAILABLE)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
-  // Relationships
-  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property     Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  applications Application[]
+  leases       Lease[]
+}
+
+model Application {
+  id        String            @id @default(uuid())
+  unitId    String
+  tenantId  String
+  status    ApplicationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  unit   Unit  @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant User  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lease  Lease?
+}
+
+model Lease {
+  id            String      @id @default(uuid())
+  unitId        String
+  tenantId      String
+  applicationId String      @unique
+  startDate     DateTime
+  endDate       DateTime
+  rentAmount    Float
+  status        LeaseStatus @default(ACTIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  unit          Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant        User           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  rentSchedules RentSchedule[]
+}
+
+model RentSchedule {
+  id        String   @id @default(uuid())
+  leaseId   String
+  dueDate   DateTime
+  amount    Float
+  status    String   @default("PENDING") // PENDING, PAID, OVERDUE
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lease    Lease     @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  payments Payment[]
+}
+
+model Payment {
+  id             String   @id @default(uuid())
+  rentScheduleId String
+  amount         Float
+  paymentDate    DateTime @default(now())
+  method         String   @default("CARD") // CARD, BANK_TRANSFER, CASH
+  transactionId  String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  rentSchedule RentSchedule @relation(fields: [rentScheduleId], references: [id], onDelete: Cascade)
 }
